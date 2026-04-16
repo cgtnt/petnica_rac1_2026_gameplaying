@@ -46,9 +46,19 @@ func PlotMatchProgression(match MatchResult, filepath string) error {
 		},
 		XAxis: chart.XAxis{
 			Name: "Round",
+			GridMajorStyle: chart.Style{
+				StrokeColor: chart.ColorAlternateGray,
+				StrokeWidth: 1.0,
+			},
+			ValueFormatter: chart.IntValueFormatter,
 		},
 		YAxis: chart.YAxis{
 			Name: "Cumulative Score",
+			GridMajorStyle: chart.Style{
+				StrokeColor: chart.ColorAlternateGray,
+				StrokeWidth: 1.0,
+			},
+			ValueFormatter: chart.IntValueFormatter,
 		},
 		Series: []chart.Series{
 			agent1Series,
@@ -81,14 +91,28 @@ func PlotTournamentLeaderboard(tr TournamentResult, filepath string) error {
 		})
 	}
 
+	chartWidth := len(tr.Leaderboard)*80 + 100
+	if chartWidth < 800 {
+		chartWidth = 800 // Fallback minimum width
+	}
+
 	graph := chart.BarChart{
 		Title: "Tournament Final Scores",
 		Background: chart.Style{
 			Padding: chart.Box{Top: 40, Left: 20, Right: 20, Bottom: 20},
 		},
 		Height:   512,
+		Width:    chartWidth,
 		BarWidth: 60,
 		Bars:     bars,
+		YAxis: chart.YAxis{
+			Name: "Total Score",
+			GridMajorStyle: chart.Style{
+				StrokeColor: chart.ColorAlternateGray,
+				StrokeWidth: 1.0,
+			},
+			ValueFormatter: chart.IntValueFormatter,
+		},
 	}
 
 	f, err := os.Create(filepath)
