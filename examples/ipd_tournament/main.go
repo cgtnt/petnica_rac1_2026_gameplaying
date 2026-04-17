@@ -66,6 +66,40 @@ func main() {
 		&AlwaysDefectAgent{},
 		&RandomAgent{},
 		&GrudgerAgent{},
+		&AlwaysCooperateAgent{},
+		&AlwaysCooperateAgent{},
+		&AlwaysCooperateAgent{},
+		&AlwaysCooperateAgent{},
+		&AlwaysCooperateAgent{},
+		&AlwaysCooperateAgent{},
+		&AlwaysCooperateAgent{},
+		&AlwaysCooperateAgent{},
+		&AlwaysCooperateAgent{},
+		&AlwaysCooperateAgent{},
+		&AlwaysCooperateAgent{},
+		&AlwaysCooperateAgent{},
+		&AlwaysCooperateAgent{},
+		&AlwaysCooperateAgent{},
+		&AlwaysCooperateAgent{},
+		&AlwaysCooperateAgent{},
+		&AlwaysCooperateAgent{},
+		&AlwaysDefectAgent{},
+		&AlwaysDefectAgent{},
+		&AlwaysDefectAgent{},
+		&AlwaysDefectAgent{},
+		&AlwaysDefectAgent{},
+		&AlwaysDefectAgent{},
+		&AlwaysDefectAgent{},
+		&AlwaysDefectAgent{},
+		&AlwaysDefectAgent{},
+		&AlwaysDefectAgent{},
+		&AlwaysDefectAgent{},
+		&AlwaysDefectAgent{},
+		&AlwaysDefectAgent{},
+		&AlwaysDefectAgent{},
+		&AlwaysDefectAgent{},
+		&AlwaysDefectAgent{},
+		&AlwaysDefectAgent{},
 	}
 
 	// 2. Configure the tournament
@@ -81,12 +115,19 @@ func main() {
 	log.Println("Tournament complete. Final standings:")
 	ipd.PrintLeaderboard(results)
 
-	// 5. Generate the Tournament Leaderboard Bar Chart
-	err := ipd.PlotTournamentLeaderboard(results, "tournament_leaderboard.png")
+	// 5. Generate a bar chart of the total scores for each agent
+	err := ipd.PlotTournamentLeaderboardTotal(results, "tournament_leaderboard.png")
 	if err != nil {
 		log.Fatalf("Failed to plot leaderboard: %v", err)
 	}
 	log.Println("Generated tournament_leaderboard.png")
+
+	// Generate a bar chart of the average score per match for each agent
+	err = ipd.PlotTournamentLeaderboardAverage(results, "tournament_leaderboard_avg.png")
+	if err != nil {
+		log.Fatalf("Failed to plot leaderboard: %v", err)
+	}
+	log.Println("Generated tournament_leaderboard_avg.png")
 
 	// 6. Find a specific, interesting match to plot (Grudger vs Random)
 	for _, match := range results.Matches {

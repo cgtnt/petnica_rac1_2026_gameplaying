@@ -2,9 +2,12 @@ package ipd
 
 import (
 	"os"
+	"fmt"
 
 	"github.com/wcharczuk/go-chart/v2"
 )
+
+// -- PUBLIC API --
 
 // PlotMatchProgression generates a line chart showing the cumulative score
 // of two agents over the course of a single match and saves it as a PNG.
@@ -42,7 +45,7 @@ func PlotMatchProgression(match MatchResult, filepath string) error {
 	graph := chart.Chart{
 		Title: "Match Score Progression: " + match.Agent1Name + " vs " + match.Agent2Name,
 		Background: chart.Style{
-			Padding: chart.Box{Top: 40, Left: 20, Right: 20, Bottom: 20},
+			Padding: chart.Box{Top: 40, Left: 20, Right: 40, Bottom: 20},
 		},
 		XAxis: chart.XAxis{
 			Name: "Round",
@@ -79,27 +82,27 @@ func PlotMatchProgression(match MatchResult, filepath string) error {
 	return graph.Render(chart.PNG, f)
 }
 
-// PlotTournamentLeaderboard generates a bar chart of the final cumulative scores
+// PlotTournamentLeaderboardTotal Generates a bar chart of the final cumulative scores
 // of all agents in the tournament and saves it as a PNG.
-func PlotTournamentLeaderboard(tr TournamentResult, filepath string) error {
+func PlotTournamentLeaderboardTotal(tr TournamentResult, filepath string) error {
 	var bars []chart.Value
 
 	for _, agentScore := range tr.Leaderboard {
 		bars = append(bars, chart.Value{
 			Value: float64(agentScore.TotalPayoff),
-			Label: agentScore.Name,
+			Label: fmt.Sprintf("%s (%d)", agentScore.Name, agentScore.TotalPayoff),
 		})
 	}
 
-	chartWidth := len(tr.Leaderboard)*80 + 100
-	if chartWidth < 800 {
-		chartWidth = 800 // Fallback minimum width
-	}
+	maxScore := float64(tr.Leaderboard[0].TotalPayoff)
+	topBound := maxScore * 1.10
+
+	chartWidth := calculateGraphWidth(&tr)
 
 	graph := chart.BarChart{
 		Title: "Tournament Final Scores",
 		Background: chart.Style{
-			Padding: chart.Box{Top: 40, Left: 20, Right: 20, Bottom: 20},
+			Padding: chart.Box{Top: 40, Left: 20, Right: 40, Bottom: 60},
 		},
 		Height:   512,
 		Width:    chartWidth,
@@ -112,6 +115,10 @@ func PlotTournamentLeaderboard(tr TournamentResult, filepath string) error {
 				StrokeWidth: 1.0,
 			},
 			ValueFormatter: chart.IntValueFormatter,
+			Range: &chart.ContinuousRange{
+				Min: 0.0, 
+				Max: topBound,
+			},
 		},
 	}
 
@@ -122,4 +129,60 @@ func PlotTournamentLeaderboard(tr TournamentResult, filepath string) error {
 	defer f.Close()
 
 	return graph.Render(chart.PNG, f)
+}
+
+
+// PlotTournamentLeaderboardAverage Generates a bar chart of the average scores per match
+// of all agents in the tournament and saves it as a PNG.
+func PlotTournamentLeaderboardAverage(tr TournamentResult, filepath string) error {
+	var bars []chart.Value
+
+	for _, agentScore := range tr.Leaderboard {
+		agentAveragePayoff := float64(agentScore.TotalPayoff) / float64(agentScore.Matches)
+		bars = append(bars, chart.Value{
+			Value: float64(agentAveragePayoff),
+			Label: fmt.Sprintf("%s (%.2f)", agentScore.Name, agentAveragePayoff),
+		})
+	}
+
+	maxScore := float64(tr.Leaderboard[0].TotalPayoff) / float64(tr.Leaderboard[0].Matches)
+	topBound := maxScore * 1.10
+
+	chartWidth := calculateGraphWidth(&tr)
+
+	graph := chart.BarChart{
+		Title: "Tournament Final Scores (Average per match)",
+		Background: chart.Style{
+			Padding: chart.Box{Top: 40, Left: 20, Right: 40, Bottom: 60},
+		},
+		Height:   512,
+		Width:    chartWidth,
+		BarWidth: 60,
+		Bars:     bars,
+		YAxis: chart.YAxis{
+			Name: "Average Score",
+			GridMajorStyle: chart.Style{
+				StrokeColor: chart.ColorAlternateGray,
+				StrokeWidth: 1.0,
+			},
+			ValueFormatter: chart.FloatValueFormatter,
+			Range: &chart.ContinuousRange{
+				Min: 0.0, 
+				Max: topBound,
+			},
+		},
+	}
+
+	f, err := os.Create(filepath)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+
+	return graph.Render(chart.PNG, f)
+}
+
+// -- PRIVATE --
+func calculateGraphWidth(tr *TournamentResult) int {
+	return max(len(tr.Leaderboard)*80 + 100, 800)
 }
