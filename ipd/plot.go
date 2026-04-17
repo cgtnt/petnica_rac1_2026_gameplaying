@@ -100,7 +100,7 @@ func PlotTournamentLeaderboardTotal(tr TournamentResult, filepath string) error 
 	chartWidth := calculateGraphWidth(&tr)
 
 	graph := chart.BarChart{
-		Title: "Tournament Final Scores",
+		Title: "Tournament Total Scores",
 		Background: chart.Style{
 			Padding: chart.Box{Top: 40, Left: 20, Right: 40, Bottom: 60},
 		},
